@@ -40,17 +40,24 @@ function logLevel(value: string | undefined): BridgeConfig["logLevel"] {
   return "info";
 }
 
+function nonBlank(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): BridgeConfig {
   const optionsPath = env.ADDON_OPTIONS_PATH ?? "/data/options.json";
   const options = readAddonOptions(optionsPath);
-  const bridgeToken = env.BRIDGE_TOKEN ?? options.bridge_token ?? "";
-  const homeAssistantToken = env.HA_TOKEN ?? options.home_assistant_token ?? env.SUPERVISOR_TOKEN ?? "";
+  const bridgeToken = nonBlank(env.BRIDGE_TOKEN) ?? nonBlank(options.bridge_token) ?? "";
+  const homeAssistantUrl = nonBlank(env.HA_BASE_URL) ?? nonBlank(options.home_assistant_url) ?? "http://supervisor/core";
+  const homeAssistantToken =
+    nonBlank(env.HA_TOKEN) ?? nonBlank(options.home_assistant_token) ?? nonBlank(env.SUPERVISOR_TOKEN) ?? "";
 
   return {
     host: env.BRIDGE_HOST ?? "0.0.0.0",
     port: Number(env.BRIDGE_PORT ?? "8099"),
     bridgeToken: bridgeToken.trim() ? bridgeToken : null,
-    homeAssistantUrl: (env.HA_BASE_URL ?? options.home_assistant_url ?? "http://supervisor/core").replace(/\/+$/, ""),
+    homeAssistantUrl: homeAssistantUrl.replace(/\/+$/, ""),
     homeAssistantToken: homeAssistantToken.trim() ? homeAssistantToken : null,
     codexEnabled: boolFromEnv(env.CODEX_ENABLED, options.codex_enabled ?? false),
     codexCommand: env.CODEX_COMMAND ?? "codex",

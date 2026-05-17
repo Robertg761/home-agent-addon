@@ -1,5 +1,5 @@
 name: Codex Home Agent
-version: "0.1.0"
+version: "0.1.1"
 slug: codex_home_agent
 description: Private bridge between an Android Home Agent app, Codex app-server, and Home Assistant.
 url: https://github.com/Robertg761/home-agent-addon
@@ -13,6 +13,8 @@ startup: application
 boot: auto
 init: false
 homeassistant_api: true
+hassio_api: true
+hassio_role: default
 ports:
   8099/tcp: 8099
 ports_description:
@@ -22,12 +24,16 @@ map:
     read_only: false
 options:
   bridge_token: ""
+  home_assistant_url: ""
+  home_assistant_token: ""
   model: "gpt-5.5"
   codex_enabled: false
   safety_mode: balanced
   log_level: info
 schema:
   bridge_token: str
+  home_assistant_url: str
+  home_assistant_token: password
   model: str
   codex_enabled: bool
   safety_mode: list(strict|balanced|open)
